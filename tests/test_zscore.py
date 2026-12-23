@@ -55,6 +55,36 @@ class TestSectorZscore(unittest.TestCase):
         self.assertIn("A", z)
 
 
+    def test_non_finite_values_are_excluded_before_zscoring(self):
+        raw = {
+            "A": 1.0,
+            "B": 2.0,
+            "C": 3.0,
+            "D": float("inf"),
+            "E": float("-inf"),
+            "F": float("nan"),
+        }
+        sectors = {ticker: "Tech" for ticker in raw}
+
+        z = sector_zscore(raw, sectors)
+
+        self.assertEqual(set(z), {"A", "B", "C"})
+        self.assertAlmostEqual(z["A"], -1.0)
+        self.assertAlmostEqual(z["B"], 0.0)
+        self.assertAlmostEqual(z["C"], 1.0)
+
+    def test_sector_with_only_one_finite_value_is_excluded(self):
+        raw = {
+            "A": 5.0,
+            "B": float("inf"),
+            "C": float("nan"),
+        }
+        sectors = {ticker: "Tech" for ticker in raw}
+
+        z = sector_zscore(raw, sectors)
+
+        self.assertEqual(z, {})
+
 class TestAverageAvailableZscores(unittest.TestCase):
     def test_averages_across_available_submetrics_only(self):
         sub1 = {"A": 1.0, "B": 2.0}
