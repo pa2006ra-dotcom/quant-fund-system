@@ -26,3 +26,19 @@ def sector_zscore(raw: Dict[str, float], sector_map: Dict[str, str]) -> Dict[str
     df["z"] = df.groupby("sector")["raw"].transform(_zscore_group)
 
     return {row["ticker"]: row["z"] for _, row in df.iterrows() if pd.notna(row["z"])}
+
+    
+def average_available_zscores(sub_zscore_dicts: List[Dict[str, float]]) -> Dict[str, float]:
+    """Average each ticker's available sub-metric z-scores."""
+    totals: Dict[str, float] = {}
+    counts: Dict[str, int] = {}
+
+    for sub_dict in sub_zscore_dicts:
+        for ticker, z in sub_dict.items():
+            totals[ticker] = totals.get(ticker, 0.0) + z
+            counts[ticker] = counts.get(ticker, 0) + 1
+
+    return {
+        ticker: totals[ticker] / counts[ticker]
+        for ticker in totals
+    }
